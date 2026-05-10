@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shelfy — Smart Inventory Control</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ========== LOGIN PAGE ========== -->
+  <div id="loginPage" class="login-page">
+    <div class="login-left">
+      <div class="login-brand">
+        <img src="logo.png" alt="Shelfy Logo" class="login-logo" onerror="this.style.display='none'" />
+        <h1 class="login-appname">Shelfy</h1>
+        <p class="login-tagline">Smart Inventory Control for Supershops</p>
+        <p class="login-desc">A micro inventory management system for supershops with stock tracking, expiry alerts, sales entry, and simple demand forecasting.</p>
+      </div>
+      <div class="login-features">
+        <div class="feature-pill">📦 Track Inventory</div>
+        <div class="feature-pill">⏰ Monitor Expiry</div>
+        <div class="feature-pill">📈 Forecast Demand</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <h2 class="login-title">Welcome Back</h2>
+        <p class="login-subtitle">Sign in to your Shelfy account</p>
+        <div id="loginError" class="login-error hidden"></div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleEmailLogin()">Sign In</button>
+        <div class="login-divider"><span>or sign in as demo user</span></div>
+        <div class="demo-btns">
+          <button class="btn btn-demo btn-admin" onclick="login('Admin')">🔑 Login as Admin</button>
+          <button class="btn btn-demo btn-manager" onclick="login('Manager')">📋 Login as Manager</button>
+          <button class="btn btn-demo btn-staff" onclick="login('Staff')">🏪 Login as Staff</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN APP ========== -->
+  <div id="appContainer" class="app-container hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="logo.png" alt="Shelfy Logo" class="sidebar-logo" onerror="this.style.display='none'" />
+        <span class="sidebar-appname">Shelfy</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebarUser"></div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <h2 class="page-title" id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div class="user-avatar" id="userAvatar"></div>
+            <div class="user-info">
+              <span class="user-name" id="topbarUserName"></span>
+              <span class="user-role-badge" id="topbarUserRole"></span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area" id="contentArea">
+
+        <!-- ===== DASHBOARD SECTION ===== -->
+        <section id="section-dashboard" class="section hidden">
+          <div id="dashboardContent"></div>
+        </section>
+
+        <!-- ===== PRODUCTS SECTION ===== -->
+        <section id="section-products" class="section hidden">
+          <div class="section-header">
+            <h3>Product Management</h3>
+            <div class="section-actions">
+              <input type="text" id="productSearch" placeholder="Search products..." class="search-input" oninput="renderProducts()" />
+              <select id="productCategoryFilter" class="filter-select" onchange="renderProducts()">
+                <option value="">All Categories</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Grains">Grains</option>
+                <option value="Spices">Spices</option>
+                <option value="Personal Care">Personal Care</option>
+                <option value="Cleaning">Cleaning</option>
+                <option value="Cooking Oil">Cooking Oil</option>
+                <option value="Baby Food">Baby Food</option>
+                <option value="Eggs">Eggs</option>
+              </select>
+              <button class="btn btn-primary" onclick="openProductForm()">+ Add Product</button>
+            </div>
+          </div>
+          <!-- Product Form -->
+          <div id="productFormCard" class="form-card hidden">
+            <h4 id="productFormTitle">Add New Product</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" id="pName" placeholder="e.g. Milk Vita 1L" />
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="pCategory">
+                  <option value="">Select Category</option>
+                  <option>Dairy</option><option>Beverages</option><option>Grains</option>
+                  <option>Spices</option><option>Personal Care</option><option>Cleaning</option>
+                  <option>Cooking Oil</option><option>Baby Food</option><option>Eggs</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Brand</label>
+                <input type="text" id="pBrand" placeholder="e.g. Milk Vita" />
+              </div>
+              <div class="form-group">
+                <label>SKU</label>
+                <input type="text" id="pSKU" placeholder="e.g. MV-1L-001" />
+              </div>
+              <div class="form-group">
+                <label>Cost Price (৳)</label>
+                <input type="number" id="pCostPrice" placeholder="0.00" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Selling Price (৳)</label>
+                <input type="number" id="pSellingPrice" placeholder="0.00" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Current Stock</label>
+                <input type="number" id="pCurrentStock" placeholder="0" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Minimum Stock Level</label>
+                <input type="number" id="pMinStock" placeholder="0" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="date" id="pExpiry" />
+              </div>
+              <div class="form-group">
+                <label>Supplier</label>
+                <select id="pSupplier"></select>
+              </div>
+            </div>
+            <input type="hidden" id="editProductId" value="" />
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+              <button class="btn btn-outline" onclick="closeProductForm()">Cancel</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table id="productTable">
+                <thead><tr id="productTableHead"></tr></thead>
+                <tbody id="productTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== STOCK SECTION ===== -->
+        <section id="section-stock" class="section hidden">
+          <div class="section-header"><h3>Stock Management</h3></div>
+          <div class="tabs">
+            <button class="tab-btn active" id="tabStockIn" onclick="switchStockTab('in')">📥 Stock In</button>
+            <button class="tab-btn" id="tabStockOut" onclick="switchStockTab('out')">📤 Stock Out</button>
+          </div>
+          <!-- Stock In Form -->
+          <div id="stockInForm" class="form-card">
+            <h4>Record Stock In</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product *</label>
+                <select id="siProduct" onchange="updateStockInInfo()"></select>
+              </div>
+              <div class="form-group">
+                <label>Current Stock</label>
+                <input type="text" id="siCurrentStock" readonly class="readonly-input" />
+              </div>
+              <div class="form-group">
+                <label>Quantity Received *</label>
+                <input type="number" id="siQuantity" placeholder="0" min="1" />
+              </div>
+              <div class="form-group">
+                <label>Supplier</label>
+                <select id="siSupplier"></select>
+              </div>
+              <div class="form-group">
+                <label>Purchase Cost (৳)</label>
+                <input type="number" id="siCost" placeholder="0.00" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Date *</label>
+                <input type="date" id="siDate" />
+              </div>
+              <div class="form-group form-group-full">
+                <label>Note</label>
+                <input type="text" id="siNote" placeholder="Optional note..." />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="handleStockIn()">Record Stock In</button>
+            </div>
+          </div>
+          <!-- Stock Out Form -->
+          <div id="stockOutForm" class="form-card hidden">
+            <h4>Record Stock Out</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product *</label>
+                <select id="soProduct" onchange="updateStockOutInfo()"></select>
+              </div>
+              <div class="form-group">
+                <label>Current Stock</label>
+                <input type="text" id="soCurrentStock" readonly class="readonly-input" />
+              </div>
+              <div class="form-group">
+                <label>Quantity Removed *</label>
+                <input type="number" id="soQuantity" placeholder="0" min="1" />
+              </div>
+              <div class="form-group">
+                <label>Reason *</label>
+                <select id="soReason">
+                  <option value="Damaged">Damaged</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Return to supplier">Return to supplier</option>
+                  <option value="Manual adjustment">Manual adjustment</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Date *</label>
+                <input type="date" id="soDate" />
+              </div>
+              <div class="form-group form-group-full">
+                <label>Note</label>
+                <input type="text" id="soNote" placeholder="Optional note..." />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-danger" onclick="handleStockOut()">Record Stock Out</button>
+            </div>
+          </div>
+          <!-- Stock Movement History -->
+          <div class="table-card">
+            <h4>Stock Movement History</h4>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Reason</th><th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="stockMovementBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SALES SECTION ===== -->
+        <section id="section-sales" class="section hidden">
+          <div class="section-header"><h3>Sales Entry</h3></div>
+          <div class="form-card">
+            <h4>Record a Sale</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Product *</label>
+                <select id="saleProduct" onchange="updateSaleInfo()"></select>
+              </div>
+              <div class="form-group">
+                <label>Available Stock</label>
+                <input type="text" id="saleAvailableStock" readonly class="readonly-input" />
+              </div>
+              <div class="form-group">
+                <label>Quantity *</label>
+                <input type="number" id="saleQty" placeholder="0" min="1" oninput="calcSaleTotal()" />
+              </div>
+              <div class="form-group">
+                <label>Selling Price (৳)</label>
+                <input type="number" id="salePrice" readonly class="readonly-input" />
+              </div>
+              <div class="form-group">
+                <label>Total Price (৳)</label>
+                <input type="text" id="saleTotal" readonly class="readonly-input" />
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="saleDate" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-success" onclick="recordSale()">✔ Record Sale</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <h4>Recent Sales</h4>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Product</th><th>Quantity</th><th>Unit Price (৳)</th><th>Total (৳)</th></tr>
+                </thead>
+                <tbody id="salesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== SUPPLIERS SECTION ===== -->
+        <section id="section-suppliers" class="section hidden">
+          <div class="section-header">
+            <h3>Supplier Management</h3>
+            <div class="section-actions">
+              <input type="text" id="supplierSearch" placeholder="Search suppliers..." class="search-input" oninput="renderSuppliers()" />
+              <button class="btn btn-primary" onclick="openSupplierForm()">+ Add Supplier</button>
+            </div>
+          </div>
+          <div id="supplierFormCard" class="form-card hidden">
+            <h4 id="supplierFormTitle">Add New Supplier</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Supplier Name *</label>
+                <input type="text" id="supName" placeholder="e.g. ACI Foods Ltd." />
+              </div>
+              <div class="form-group">
+                <label>Contact Person</label>
+                <input type="text" id="supContact" placeholder="Full name" />
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="supPhone" placeholder="+880..." />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="supEmail" placeholder="supplier@email.com" />
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <input type="text" id="supCategory" placeholder="e.g. Dairy, Beverages" />
+              </div>
+              <div class="form-group">
+                <label>Last Delivery Date</label>
+                <input type="date" id="supLastDelivery" />
+              </div>
+              <div class="form-group form-group-full">
+                <label>Address</label>
+                <input type="text" id="supAddress" placeholder="Full address" />
+              </div>
+            </div>
+            <input type="hidden" id="editSupplierId" value="" />
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveSupplier()">Save Supplier</button>
+              <button class="btn btn-outline" onclick="closeSupplierForm()">Cancel</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Supplier Name</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Category</th><th>Last Delivery</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="supplierTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== FORECASTING SECTION ===== -->
+        <section id="section-forecast" class="section hidden">
+          <div class="section-header"><h3>Demand Forecasting</h3></div>
+          <div class="alert alert-info">
+            📊 This forecast is based on past sales average. It is designed for simple decision support, not advanced AI prediction.
+          </div>
+          <div class="form-card">
+            <h4>Generate Forecast</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Product</label>
+                <select id="forecastProduct"></select>
+              </div>
+              <div class="form-group">
+                <label>Forecast Period</label>
+                <select id="forecastPeriod">
+                  <option value="7">Next 7 Days</option>
+                  <option value="14">Next 14 Days</option>
+                  <option value="30">Next 30 Days</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="generateForecast()">📈 Generate Forecast</button>
+            </div>
+          </div>
+          <div id="forecastResult" class="hidden">
+            <div class="stats-grid" id="forecastCards"></div>
+          </div>
+          <div class="table-card">
+            <h4>All Products — Forecast Overview (7 Days)</h4>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Product</th><th>Avg Daily Sales</th><th>Current Stock</th><th>7-Day Demand</th><th>Suggested Reorder</th></tr>
+                </thead>
+                <tbody id="forecastTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== REPORTS SECTION ===== -->
+        <section id="section-reports" class="section hidden">
+          <div class="section-header"><h3>Reports</h3></div>
+          <div class="report-cards">
+            <div class="report-card" onclick="showReport('lowstock')">
+              <div class="report-icon">📉</div>
+              <div class="report-label">Low Stock Report</div>
+            </div>
+            <div class="report-card" onclick="showReport('expiry')">
+              <div class="report-icon">⏰</div>
+              <div class="report-label">Expiry Report</div>
+            </div>
+            <div class="report-card" onclick="showReport('sales')">
+              <div class="report-icon">💰</div>
+              <div class="report-label">Sales Report</div>
+            </div>
+            <div class="report-card" onclick="showReport('supplier')">
+              <div class="report-icon">🚚</div>
+              <div class="report-label">Supplier Report</div>
+            </div>
+            <div class="report-card" onclick="showReport('inventory')">
+              <div class="report-icon">🏷️</div>
+              <div class="report-label">Inventory Value</div>
+            </div>
+          </div>
+          <div id="reportResult" class="table-card hidden">
+            <div class="table-card-header">
+              <h4 id="reportTitle">Report</h4>
+              <button class="btn btn-outline btn-sm" onclick="downloadReport()">⬇ Download Report</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr id="reportTableHead"></tr></thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== USERS SECTION ===== -->
+        <section id="section-users" class="section hidden">
+          <div class="section-header">
+            <h3>User Management</h3>
+            <div class="section-actions">
+              <button class="btn btn-primary" onclick="openUserForm()">+ Add User</button>
+            </div>
+          </div>
+          <div id="userFormCard" class="form-card hidden">
+            <h4>Add New User</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Name *</label>
+                <input type="text" id="uName" placeholder="Full name" />
+              </div>
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="uEmail" placeholder="email@shelfy.com" />
+              </div>
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="uPassword" placeholder="Password" />
+              </div>
+              <div class="form-group">
+                <label>Role</label>
+                <select id="uRole">
+                  <option value="Admin">Admin</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Staff">Staff</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="uStatus">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="addUser()">Add User</button>
+              <button class="btn btn-outline" onclick="closeUserForm()">Cancel</button>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <button class="btn btn-danger" onclick="resetDemoData()">🔄 Reset Demo Data</button>
+          </div>
+        </section>
+
+        <!-- ===== EXPIRY ALERTS SECTION (Staff) ===== -->
+        <section id="section-expiry" class="section hidden">
+          <div class="section-header"><h3>Expiry Alerts</h3></div>
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Product</th><th>Category</th><th>Expiry Date</th><th>Days Left</th><th>Status</th></tr>
+                </thead>
+                <tbody id="expiryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== ACCESS DENIED ===== -->
+        <section id="section-denied" class="section hidden">
+          <div class="access-denied-card">
+            <div class="denied-icon">🔒</div>
+            <h3 id="deniedMessage">Access Denied</h3>
+            <p>You do not have permission to view this section.</p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
